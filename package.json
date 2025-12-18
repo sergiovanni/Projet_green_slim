@@ -1,0 +1,19 @@
+{
+  "name": "nbo-store",
+  "version": "1.0.0",
+  "description": "E-commerce Slim 4 application",
+  "main": "public/index.php",
+  "scripts": {
+    "sass": "sass public/scss:public/css",
+    "sass:watch": "sass --watch public/scss:public/css",
+    "build": "npm run sass",
+    "dev": "npm run sass:watch"
+  },
+  "keywords": ["slim", "ecommerce"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "bootstrap": "^5.3.0",
+    "sass": "^1.69.0"
+  }
+}

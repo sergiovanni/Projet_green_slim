@@ -1,0 +1,261 @@
+
+ ███╗   ██╗██████╗  ██████╗     ███████╗████████╗ ██████╗ ██████╗ ███████╗
+ ████╗  ██║██╔══██╗██╔═══██╗    ██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗██╔════╝
+ ██╔██╗ ██║██████╔╝██║   ██║    ███████╗   ██║   ██║   ██║██████╔╝█████╗  
+ ██║╚██╗██║██╔══██╗██║   ██║    ╚════██║   ██║   ██║   ██║██╔══██╗██╔══╝  
+ ██║ ╚████║██████╔╝╚██████╔╝    ███████║   ██║   ╚██████╔╝██║  ██║███████╗
+ ╚═╝  ╚═══╝╚═════╝  ╚═════╝     ╚══════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝
+
+================================================================================
+                      Application E-Commerce Slim 4
+================================================================================
+
+📊 STATISTIQUES
+───────────────────────────────────────────────────────────────────────────────
+  • Contrôleurs        : 5
+  • Modèles            : 3
+  • Traits             : 2
+  • Vues               : 8
+  • Routes             : 16
+  • Fichiers PHP       : 18
+  • Lignes de code     : ~2,500
+  • Documentation      : 5 fichiers
+  • Scripts            : 6
+
+🏗️ ARCHITECTURE
+───────────────────────────────────────────────────────────────────────────────
+
+app/
+├── Controllers/
+│   ├── ArticleController.php      [GET /] Affiche le catalogue
+│   ├── AuthController.php         [GET/POST /login] Authentification
+│   ├── CartController.php         [GET /panier, POST /panier] Panier
+│   ├── PaymentController.php      [GET/POST /paiement] Paiement
+│   └── AdminController.php        [GET/POST /admin/*] Admin CRUD
+├── Models/
+│   ├── Article.php                CRUD + stock management
+│   ├── User.php                   Authentication
+│   └── Cart.php                   Session-based cart
+├── Traits/
+│   ├── ImageHandler.php           Upload & thumbnails
+│   └── Validator.php              Data validation
+└── views/                         HTML templates
+
+public/
+├── index.php                      Entry point
+├── css/styles.css                 Bootstrap 5 + custom
+├── images/                        Article images
+└── test-db.php                    BD test page
+
+.github/
+└── copilot-instructions.md        AI agent guide
+
+scripts/
+├── start-server.bat               Windows launcher
+├── start-server.sh                Unix launcher
+├── test-routes.php                Verification script
+├── check.ps1                       PowerShell checker
+└── check.sh                        Bash checker
+
+docs/
+├── README.md                      Full documentation
+├── GETTING_STARTED.md             Quick start guide
+├── USE_CASES.md                   Usage examples
+├── IMPLEMENTATION_SUMMARY.md      Summary
+└── schema.sql                     BD structure + data
+
+
+🚀 DÉMARRAGE RAPIDE
+───────────────────────────────────────────────────────────────────────────────
+
+1. Installer les dépendances
+   $ composer install
+   $ composer dump-autoload
+
+2. Configurer la BD
+   $ mysql < schema.sql
+
+3. Créer .env
+   $ cp .env.example .env
+   (éditer les identifiants)
+
+4. Lancer le serveur
+   $ php -S localhost:8000 -t public
+   
+   OU double-cliquer start-server.bat (Windows)
+   OU exécuter ./start-server.sh (Linux/Mac)
+
+5. Accéder à l'app
+   http://localhost:8000/              [Catalogue]
+   http://localhost:8000/login         [Admin: root/root]
+   http://localhost:8000/test-db.php   [Test BD]
+
+
+📋 ROUTES PRINCIPALES
+───────────────────────────────────────────────────────────────────────────────
+
+CATALOGUE (PUBLIC)
+  GET  /                    → ArticleController::home()
+  POST /                    → CartController::add()
+
+PANIER
+  GET  /panier             → CartController::show()
+  POST /panier             → CartController::remove()
+
+PAIEMENT
+  GET  /paiement           → PaymentController::show()
+  POST /paiement           → PaymentController::process()
+  GET  /paiement-success   → PaymentController::success()
+
+AUTHENTIFICATION
+  GET  /login              → AuthController::showLogin()
+  POST /login              → AuthController::handleLogin()
+  GET  /logout             → AuthController::logout()
+
+ADMIN (Protégé)
+  GET  /admin/articles         → AdminController::editArticles()
+  GET  /admin/ajouter          → AdminController::showAdd()
+  POST /admin/ajouter          → AdminController::handleAdd()
+  GET  /admin/modifier/{id}    → AdminController::showEdit()
+  POST /admin/modifier/{id}    → AdminController::handleEdit()
+  GET  /admin/supprimer/{id}   → AdminController::delete()
+
+
+💾 FLUX DE DONNÉES
+───────────────────────────────────────────────────────────────────────────────
+
+CLIENT - ACHAT
+  ┌─────────────────┐
+  │  Voir catalogue │ → GET /
+  │   (home.php)    │
+  └────────┬────────┘
+           │
+  ┌────────▼────────┐
+  │ Ajouter panier  │ → POST /
+  │ ($_SESSION)     │
+  └────────┬────────┘
+           │
+  ┌────────▼────────┐
+  │ Voir panier     │ → GET /panier
+  │  (cart.php)     │
+  └────────┬────────┘
+           │
+  ┌────────▼────────┐
+  │  Paiement       │ → POST /paiement
+  │ (payment.php)   │  • Valide carte (16 digits)
+  │                 │  • Valide expiration (3+ mois)
+  │                 │  • Valide CVV (3 digits)
+  └────────┬────────┘
+           │
+  ┌────────▼────────────────┐
+  │ Diminue stock (BD)      │
+  │ Vide panier             │
+  │ Confirmation            │ → GET /paiement-success
+  └─────────────────────────┘
+
+ADMIN - GESTION
+  ┌─────────────────┐
+  │  Login          │ → GET/POST /login
+  │  (root/root)    │
+  └────────┬────────┘
+           │
+  ┌────────▼────────────────┐
+  │ Liste articles          │ → GET /admin/articles
+  │ - Ajouter               │ → GET/POST /admin/ajouter
+  │ - Modifier              │ → GET/POST /admin/modifier/{id}
+  │ - Supprimer             │ → GET /admin/supprimer/{id}
+  └─────────────────────────┘
+
+
+🔒 SÉCURITÉ
+───────────────────────────────────────────────────────────────────────────────
+
+✅ Implémentée
+  • PDO Prepared Statements (protection SQL injection)
+  • vérification de session admin ($SESSION['login'] === 'root')
+  • Validation serveur (carte, date, CVV)
+  • htmlspecialchars() sur tous les outputs
+  • Upload sécurisé (vérification type/taille)
+  • Miniatures générées automatiquement
+
+⚠️  À améliorer
+  • Hash bcrypt pour mots de passe
+  • Tokens CSRF
+  • Rate limiting
+  • Logging des actions
+  • HTTPS en production
+
+
+📦 DÉPENDANCES
+───────────────────────────────────────────────────────────────────────────────
+  • slim/slim 4.*           Framework PHP
+  • slim/psr7 ^1.8          Implémentation PSR-7
+  • nyholm/psr7 ^1.8        PSR-7 HTTP
+  • vlucas/phpdotenv ^5.6   Variables .env
+
+
+✅ VÉRIFICATION
+───────────────────────────────────────────────────────────────────────────────
+
+Exécuter le test complet :
+
+  # PowerShell
+  .\check.ps1
+
+  # Bash
+  ./check.sh
+
+  # PHP
+  php test-routes.php
+
+Tous les tests devraient afficher ✅
+
+
+📚 DOCUMENTATION
+───────────────────────────────────────────────────────────────────────────────
+  
+  README.md                    → Documentation complète
+  GETTING_STARTED.md           → Guide de démarrage
+  USE_CASES.md                 → Exemples d'utilisation
+  IMPLEMENTATION_SUMMARY.md    → Résumé de l'implémentation
+  .github/copilot-instructions.md → Guide pour IA agents
+  schema.sql                   → Structure BD + données test
+
+
+🎯 PROCHAINES ÉTAPES
+───────────────────────────────────────────────────────────────────────────────
+
+PRIORITÉ 1
+  □ Tester le flux complet (catalogue → panier → paiement)
+  □ Vérifier l'upload d'images
+  □ Tester l'authentification admin
+
+PRIORITÉ 2
+  □ Ajouter une vraie table users
+  □ Implémenter bcrypt pour les mots de passe
+  □ Ajouter les tests unitaires
+
+PRIORITÉ 3
+  □ Intégrer Stripe/PayPal
+  □ Ajouter des catégories
+  □ Implémenter la recherche
+  □ Ajouter l'historique de commandes
+
+
+📞 SUPPORT
+───────────────────────────────────────────────────────────────────────────────
+
+Questions ?
+  • Consultez .github/copilot-instructions.md
+  • Consultez README.md
+  • Consultez USE_CASES.md
+
+Erreurs ?
+  • Exécutez php test-routes.php
+  • Exécutez php public/test-db.php
+  • Vérifiez les permissions de public/images/
+
+
+================================================================================
+Généré avec ❤️  par GitHub Copilot - Décembre 2025
+================================================================================
